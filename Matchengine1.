@@ -1,0 +1,69 @@
+import {
+    COMPANY_KEYWORDS,
+    LOCATION_ALIASES,
+    LOCATION_KEYWORDS,
+    STOPWORDS
+  } from "./constants";
+  
+  export function normalize(text) {
+    let t = String(text).toLowerCase();
+    Object.entries(LOCATION_ALIASES).forEach(([k, v]) => {
+      t = t.replace(new RegExp(`\\b${k}\\b`, "g"), v);
+    });
+    t = t.replace(/[^a-z0-9\s]/g, " ");
+    return t.split(/\s+/).filter(w => w && !STOPWORDS.has(w)).join(" ");
+  }
+  
+  function tokens(text) {
+    return new Set(normalize(text).split(" "));
+  }
+  
+  function sequenceRatio(a, b) {
+    if (!a || !b) return 0;
+    const la = a.length, lb = b.length;
+    const dp = Array.from({ length: la + 1 }, () => Array(lb + 1).fill(0));
+    for (let i = 1; i <= la; i++) {
+      for (let j = 1; j <= lb; j++) {
+        dp[i][j] =
+          a[i - 1] === b[j - 1]
+            ? dp[i - 1][j - 1] + 1
+            : Math.max(dp[i - 1][j], dp[i][j - 1]);
+      }
+    }
+    return (2 * dp[la][lb]) / (la + lb);
+  }
+  
+  export function matchScore(aText, bText) {
+    const aTokens = tokens(aText);
+    const bTokens = tokens(bText);
+  
+    const aCompany = [...aTokens].filter(x => COMPANY_KEYWORDS.has(x));
+    const bCompany = [...bTokens].filter(x => COMPANY_KEYWORDS.has(x));
+  
+    if (aCompany.length && bCompany.length && !aCompany.some(x => bCompany.includes(x))) {
+      return 0;
+    }
+  
+    const companyScore = aCompany.some(x => bCompany.includes(x)) ? 1 : 0.4;
+  
+    const aLoc = [...aTokens].filter(x => LOCATION_KEYWORDS.has(x));
+    const bLoc = [...bTokens].filter(x => LOCATION_KEYWORDS.has(x));
+  
+    let locationPenalty = 1;
+    if (aLoc.length && bLoc.length && !aLoc.some(x => bLoc.includes(x))) {
+      locationPenalty = 0.4;
+    }
+  
+    const overlap =
+      [...aTokens].filter(x => bTokens.has(x)).length /
+      (new Set([...aTokens, ...bTokens]).size || 1);
+  
+    const seq = sequenceRatio(normalize(aText), normalize(bText));
+  
+    return Math.round(
+      (0.45 * companyScore + 0.30 * seq + 0.15 * overlap + 0.10 * 1) *
+      locationPenalty *
+      10000
+    ) / 100;
+  }
+  

@@ -1,0 +1,40 @@
+{
+  "institutions": [
+    "iit kharagpur",
+    "iit bombay",
+    "birla institute of technology and science",
+    "vellore institute of technology",
+    "sindhu central university",
+    "iit mumbai",
+    "bennett university",
+    "central university",
+    "iim amritsar",
+    "iit jammu",
+    "delhi university",
+    "iit delhi",
+    "iit varanasi",
+    "maa shakhumbari university",
+    "serum institute"
+  ],
+  "aliases": {
+    "iitkgp": "iit kharagpur",
+    "iit bhu": "iit varanasi",
+    "iit bom": "iit bombay",
+    "bits": "birla institute of technology and science",
+    "vit": "vellore institute of technology",
+    "sindhu central university": "sindhu central university",
+    "iit bombay": "iit bombay",
+    "iit mumbai": "iit mumbai",
+    "bennett university": "bennett university",
+    "central university": "central university",
+    "iim amritsar": "iim amritsar",
+    "iit kharagpur": "iit kharagpur",
+    "iit jammu": "iit jammu",
+    "delhi university": "delhi university",
+    "iit delhi": "iit delhi",
+    "iit varanasi": "iit varanasi",
+    "iswar assosiates maa shakhumbari university": "maa shakhumbari university",
+    "maa shakhumbari university": "maa shakhumbari university",
+    "serum institute": "serum institute"
+  }
+}
